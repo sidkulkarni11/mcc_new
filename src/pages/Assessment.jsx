@@ -1,15 +1,17 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Briefcase, CloudRain, Copy, Flower2, Heart, Sprout, Wind } from "lucide-react";
+import { PageHead, UrgentHelp, WhatsAppButton } from "../components/ui.jsx";
 
 /* --------------------------------------------
    ASSESSMENT DEFINITIONS
 --------------------------------------------- */
 const ASSESSMENTS = [
-    { id: "DEP", icon: "🌧️", title: "Depression Assessment", desc: "A gentle self-check for your emotional well-being." },
-    { id: "ANX", icon: "😟", title: "Anxiety Assessment", desc: "Understand physical & emotional symptoms of anxiety." },
-    { id: "CGC", icon: "🎯", title: "Career Goal Clarity", desc: "Measure how aligned & motivated you feel about your career path." },
-    { id: "REL", icon: "💞", title: "Relationship Health Check", desc: "Understand connection, trust & emotional balance." },
-    { id: "SEX", icon: "🔥", title: "Sexual Well-Being Check", desc: "Explore comfort, consent, expression & satisfaction." },
-    { id: "NEW", icon: "🌱", title: "Ready for a New Relationship?", desc: "Are you prepared emotionally for a new beginning?" },
+    { id: "DEP", icon: CloudRain, title: "Depression Assessment", desc: "A gentle self-check for your emotional well-being." },
+    { id: "ANX", icon: Wind, title: "Anxiety Assessment", desc: "Understand physical & emotional symptoms of anxiety." },
+    { id: "CGC", icon: Briefcase, title: "Career Goal Clarity", desc: "Measure how aligned & motivated you feel about your career path." },
+    { id: "REL", icon: Heart, title: "Relationship Health Check", desc: "Understand connection, trust & emotional balance." },
+    { id: "SEX", icon: Flower2, title: "Sexual Well-Being Check", desc: "Explore comfort, consent, expression & satisfaction." },
+    { id: "NEW", icon: Sprout, title: "Ready for a New Relationship?", desc: "Are you prepared emotionally for a new beginning?" },
 ];
 
 const QUESTIONS = {
@@ -185,161 +187,190 @@ const QUESTIONS = {
 
 const OPTIONS = ["Not at all", "Sometimes", "Often", "Very Often"];
 
-/* --------------------------------------------
-   ENCRYPTION (for code generation)
---------------------------------------------- */
-const encode = (text) => btoa(text).replace(/=/g, "").slice(0, 5);
-const generateEncryptedCode = (testId, score) => {
-    const t = encode(testId);
-    const s = encode(score.toString());
-    return `${t}-${s}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
-};
+/* Any answer above "Not at all" to this question shows urgent-help numbers. */
+const SELF_HARM = { test: "DEP", question: QUESTIONS.DEP.indexOf("Thoughts of self-harm") };
 
 /* --------------------------------------------
-   CARD COMPONENT
+   CODE GENERATION (read by AdminDecoder.jsx)
+   This is an encoding, not encryption: anyone
+   with the code can work out the score.
 --------------------------------------------- */
-function AssessmentCard({ data, onStart }) {
-    return (
-        <div
-            className="bg-white shadow-xl rounded-3xl p-8 border border-gray-100 hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer animate-fadeIn"
-            onClick={() => onStart(data)}
-        >
-            <div className="text-5xl mb-4">{data.icon}</div>
-            <h2 className="text-2xl font-bold text-[#0D3B66]">{data.title}</h2>
-            <p className="text-gray-600 mt-2">{data.desc}</p>
-        </div>
-    );
-}
+const encode = (text) => btoa(text).replace(/=/g, "").slice(0, 5);
+const generateCode = (testId, score) =>
+    `${encode(testId)}-${encode(String(score))}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
 
 /* --------------------------------------------
    MAIN COMPONENT
 --------------------------------------------- */
 export default function Assessment() {
-    const [activeTest, setActiveTest] = useState(null);
-    const [answers, setAnswers] = useState({});
-    const [progress, setProgress] = useState(0);
+    const [test, setTest] = useState(null);
+    const [answers, setAnswers] = useState([]);
+    const [step, setStep] = useState(0);
     const [code, setCode] = useState("");
 
-    const WHATSAPP = "917977482411";
-
     useEffect(() => {
-        if (!activeTest) return;
-        const total = QUESTIONS[activeTest.id].length;
-        const answered = Object.keys(answers).length;
-        setProgress((answered / total) * 100);
-    }, [answers, activeTest]);
+        window.scrollTo(0, 0);
+    }, [test, code]);
 
-    const handleAnswer = (index, value) => {
-        setAnswers({ ...answers, [index]: value });
+    const reset = () => {
+        setTest(null);
+        setAnswers([]);
+        setStep(0);
+        setCode("");
     };
 
-    const submitTest = () => {
-        const score = Object.values(answers).reduce((a, b) => a + Number(b), 0);
-        const encrypted = generateEncryptedCode(activeTest.id, score);
-        setCode(encrypted);
-        navigator.clipboard.writeText(encrypted);
+    const atRisk = test?.id === SELF_HARM.test && answers[SELF_HARM.question] > 0;
+
+    if (!test) return <Picker onPick={setTest} />;
+    if (code) return <Result code={code} atRisk={atRisk} title={test.title} onReset={reset} />;
+
+    const questions = QUESTIONS[test.id];
+    const last = step === questions.length - 1;
+    const pause = atRisk && step === SELF_HARM.question;
+
+    const next = (all) => {
+        if (last) setCode(generateCode(test.id, all.reduce((a, b) => a + b, 0)));
+        else setStep(step + 1);
+    };
+
+    const choose = (value) => {
+        const all = [...answers];
+        all[step] = value;
+        setAnswers(all);
+        const needsHelp = test.id === SELF_HARM.test && step === SELF_HARM.question && value > 0;
+        if (!needsHelp) next(all);
     };
 
     return (
-        <div className="pt-32 px-6 bg-[#F6F8FF] min-h-screen">
+        <section className="bg-blush min-h-[calc(100dvh-72px)]">
+            <div className="wrap !max-w-[760px] py-6 sm:py-12">
+                <div className="flex items-center justify-between gap-4">
+                    <button type="button" onClick={() => (step === 0 ? reset() : setStep(step - 1))} className="inline-flex items-center gap-2 min-h-[48px] font-semibold hover:underline underline-offset-4">
+                        <ArrowLeft size={20} aria-hidden="true" /> {step === 0 ? "All assessments" : "Back"}
+                    </button>
+                    <p className="font-medium tabular-nums">{step + 1} of {questions.length}</p>
+                </div>
+                <div className="h-2.5 rounded-full bg-white overflow-hidden mt-2" role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={step}>
+                    <div className="h-full bg-teal rounded-full transition-[width] duration-300" style={{ width: `${(step / questions.length) * 100}%` }} />
+                </div>
 
-            {/* TITLE */}
-            <h1 className="text-5xl font-extrabold text-center text-[#0D3B66] mb-4 animate-fadeIn">
-                Self-Assessment Hub
-            </h1>
-            <p className="text-center text-gray-600 text-lg max-w-3xl mx-auto animate-fadeIn delay-150">
-                Explore professional, psychology-informed assessments to understand your emotional, mental, and relational well-being.
-            </p>
+                <Question
+                    key={step}
+                    heading={test.title}
+                    text={questions[step]}
+                    value={answers[step]}
+                    onChoose={choose}
+                />
 
-            {/* ASSESSMENT LIST */}
-            {!activeTest && !code && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 max-w-7xl mx-auto mt-16">
-                    {ASSESSMENTS.map((item) => (
-                        <AssessmentCard key={item.id} data={item} onStart={setActiveTest} />
+                {pause && (
+                    <UrgentHelp className="mt-6" title="You don’t have to carry this alone" footer={
+                        <button type="button" onClick={() => next(answers)} className="btn btn-soft w-full mt-4">Continue the assessment</button>
+                    }>
+                        <p className="mt-2">
+                            Thank you for answering honestly. If you’re thinking about hurting yourself,
+                            please talk to someone now. These numbers work at any hour.
+                        </p>
+                    </UrgentHelp>
+                )}
+            </div>
+        </section>
+    );
+}
+
+function Picker({ onPick }) {
+    return (
+        <>
+            <PageHead title="Self-tests for depression, anxiety and relationships">
+                Private, psychology-informed self-assessments to understand how you’re really doing.
+                Each has 25 questions.
+            </PageHead>
+            <section className="wrap band">
+                <h2>Choose a self-test</h2>
+                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {ASSESSMENTS.map((a) => (
+                        <button key={a.id} type="button" onClick={() => onPick(a)} className="text-left rounded-[24px] bg-teal-mist p-6 sm:p-7 flex sm:block gap-5 transition-colors hover:bg-[#cfe3e7]">
+                            <a.icon size={34} strokeWidth={1.7} className="text-teal shrink-0" aria-hidden="true" />
+                            <span className="block sm:mt-5">
+                                <span className="block font-display font-bold text-[1.4rem] leading-tight">{a.title}</span>
+                                <span className="block text-muted mt-1.5">{a.desc}</span>
+                            </span>
+                        </button>
                     ))}
                 </div>
-            )}
+                <p className="mt-8 text-muted max-w-[65ch]">
+                    These are self-checks, not a diagnosis. Your answers stay on your device. At the end
+                    you get a code, and nothing is shared unless you send it to us.
+                </p>
+            </section>
+        </>
+    );
+}
 
-            {/* QUESTIONS SECTION */}
-            {activeTest && !code && (
-                <div className="max-w-3xl mx-auto mt-12 bg-white rounded-3xl shadow-xl p-10 border border-gray-200 animate-slideUp">
+function Question({ heading, text, value, onChoose }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        ref.current?.focus({ preventScroll: true });
+    }, []);
 
-                    {/* PROGRESS BAR */}
-                    <div className="w-full bg-gray-200 h-3 rounded-full mb-8 overflow-hidden">
-                        <div
-                            className="bg-[#0D3B66] h-full transition-all duration-500"
-                            style={{ width: `${progress}%` }}
-                        />
-                    </div>
-
-                    <h2 className="text-3xl font-bold text-[#0D3B66] text-center mb-8 flex items-center justify-center gap-3">
-                        <span className="text-4xl">{activeTest.icon}</span>
-                        {activeTest.title}
-                    </h2>
-
-                    {QUESTIONS[activeTest.id].map((q, i) => (
-                        <div key={i} className="mb-8 animate-fadeIn">
-                            <p className="font-semibold text-gray-700 mb-3">{i + 1}. {q}</p>
-
-                            <div className="flex gap-4 flex-wrap">
-                                {OPTIONS.map((opt, idx) => (
-                                    <button
-                                        key={idx}
-                                        onClick={() => handleAnswer(i, idx)}
-                                        className={`px-4 py-2 rounded-full border transition-all 
-                                            ${answers[i] === idx
-                                            ? "bg-[#0D3B66] text-white shadow-md scale-105"
-                                            : "bg-white border-gray-300 text-gray-600 hover:bg-gray-100"}`}
-                                    >
-                                        {opt}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-
+    return (
+        <div className="q-in">
+            <p className="mt-8 sm:mt-12">{heading}</p>
+            <h1 ref={ref} tabIndex={-1} className="mt-2 !text-[clamp(1.7rem,1.3rem+1.8vw,2.5rem)] outline-none sm:min-h-[2.2em]">{text}</h1>
+            <div className="mt-6 grid sm:grid-cols-2 gap-3">
+                {OPTIONS.map((opt, i) => (
                     <button
-                        onClick={submitTest}
-                        className="w-full mt-6 bg-[#0D3B66] text-white py-3 rounded-full text-lg font-bold hover:bg-[#093056] transition-all"
+                        key={opt}
+                        type="button"
+                        aria-pressed={value === i}
+                        onClick={() => onChoose(i)}
+                        className={`min-h-[62px] rounded-2xl px-5 text-left font-semibold text-lg transition-colors ${value === i ? "bg-teal text-white" : "bg-white hover:bg-teal-mist"}`}
                     >
-                        Submit & Generate Your Code
+                        {opt}
                     </button>
-
-                    <button
-                        onClick={() => { setActiveTest(null); setAnswers({}); }}
-                        className="w-full mt-3 bg-gray-200 py-2 rounded-full text-gray-700 hover:bg-gray-300"
-                    >
-                        Back to Assessments
-                    </button>
-                </div>
-            )}
-
-            {/* RESULT SECTION */}
-            {code && (
-                <div className="max-w-2xl mx-auto mt-16 bg-white border border-gray-200 shadow-xl rounded-3xl p-10 text-center animate-fadeIn">
-
-                    <h2 className="text-3xl font-bold text-[#0D3B66] mb-4">Your Assessment Code</h2>
-
-                    <p className="text-4xl font-mono tracking-widest text-[#0D3B66] mt-6">{code}</p>
-
-                    <p className="text-gray-600 mt-2">Copied to clipboard automatically</p>
-
-                    <a
-                        href={`https://wa.me/${WHATSAPP}?text=My assessment code is: ${code}`}
-                        target="_blank"
-                        className="block mt-8 px-8 py-4 bg-[#0D3B66] rounded-full text-white text-lg font-semibold hover:bg-[#082c52] transition"
-                    >
-                        Send Code on WhatsApp
-                    </a>
-
-                    <button
-                        onClick={() => { setActiveTest(null); setAnswers({}); setCode(""); }}
-                        className="w-full mt-5 bg-gray-200 py-2 rounded-full text-gray-700 hover:bg-gray-300"
-                    >
-                        Take Another Assessment
-                    </button>
-                </div>
-            )}
+                ))}
+            </div>
         </div>
+    );
+}
+
+function Result({ code, atRisk, title, onReset }) {
+    const [copied, setCopied] = useState(false);
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(code);
+            setCopied(true);
+        } catch {
+            setCopied(false);
+        }
+    };
+
+    return (
+        <section className="bg-blush min-h-[calc(100dvh-72px)]">
+            <div className="wrap !max-w-[760px] py-10 sm:py-16">
+                {atRisk && (
+                    <UrgentHelp className="mb-10" title="Please talk to someone today">
+                        <p className="mt-2">
+                            You told us you’ve had thoughts of self-harm. You don’t need to wait for an
+                            appointment to get support.
+                        </p>
+                    </UrgentHelp>
+                )}
+                <p>{title}</p>
+                <h1 className="mt-2">Your code is ready</h1>
+                <p className="lead mt-4 !text-ink/80">
+                    Send it to us on WhatsApp and we’ll go through what it means with you.
+                </p>
+                <div className="mt-7 bg-white rounded-[24px] p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+                    <p className="font-display font-bold text-[clamp(1.6rem,1rem+3vw,2.6rem)] tracking-wide">{code}</p>
+                    <button type="button" onClick={copy} className="btn btn-soft">
+                        <Copy size={19} aria-hidden="true" /> <span aria-live="polite">{copied ? "Copied" : "Copy code"}</span>
+                    </button>
+                </div>
+                <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                    <WhatsAppButton message={`My assessment code is: ${code}`}>Send code on WhatsApp</WhatsAppButton>
+                    <button type="button" onClick={onReset} className="btn btn-soft">Take another assessment</button>
+                </div>
+            </div>
+        </section>
     );
 }

@@ -1,103 +1,61 @@
-import React from "react";
 import { Link } from "react-router-dom";
+import { FaFacebookF, FaInstagram } from "react-icons/fa";
+import { SITE } from "../data/site.js";
+
+const LINKS = [
+    ["Counselling", [["/services", "Services"], ["/approaches", "Approaches"], ["/career-counselling", "Career counselling"], ["/assessment", "Self-assessment"], ["/faq", "FAQ"]]],
+    ["Explore", [["/about", "About Nisha"], ["/blogs", "Blogs"], ["/digital-products", "Workbooks"], ["/workshops", "Workshops"], ["/events", "Events"], ["/reviews", "Reviews"]]],
+    ["Join us", [["/become-counsellor", "Counsellor training"], ["/careers", "Internships"], ["/volunteer", "Volunteer"]]],
+];
 
 export default function Footer() {
     return (
-        <footer className="bg-[#0D3B66] text-white py-16 mt-20">
-            <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-16">
-
-                {/* BRAND */}
+        <footer className="on-dark bg-teal-deep text-white">
+            <div className="wrap pt-14 pb-10 grid gap-12 lg:grid-cols-[1.1fr_1.6fr]">
                 <div>
-                    <h3 className="text-2xl font-semibold tracking-wide">
-                        Mindopiia Counselling Center
-                    </h3>
-
-                    <p className="text-gray-300 mt-4 text-sm leading-relaxed">
-                        A premium mental-wellness space for emotional clarity,
-                        healing and personal growth.
-                    </p>
-                </div>
-
-                {/* QUICK LINKS */}
-                <div>
-                    <h4 className="text-xl font-semibold">Quick Links</h4>
-
-                    <ul className="mt-5 space-y-3 text-gray-300 text-sm leading-relaxed">
-                        <li><Link to="/" className="hover:text-white">Home</Link></li>
-                        <li><Link to="/about" className="hover:text-white">About</Link></li>
-                        <li><Link to="/services" className="hover:text-white">Services</Link></li>
-                        <li><Link to="/reviews" className="hover:text-white">Reviews</Link></li>
-                        <li><Link to="/volunteer" className="hover:text-white">Volunteer</Link></li>
-                        <li><Link to="/faq" className="hover:text-white">FAQ</Link></li>
-                    </ul>
-                </div>
-
-                {/* CONTACT */}
-                <div>
-                    <h4 className="text-xl font-semibold">Contact Us</h4>
-
-                    <div className="mt-5 space-y-4 text-gray-300 text-sm leading-relaxed">
-
-                        {/* LOCATION */}
-                        <div className="flex items-start gap-3">
-                            <span className="text-lg">📍</span>
-                            <span>Mumbai, India</span>
-                        </div>
-
-                        {/* PHONE NUMBERS */}
-                        <div className="flex items-start gap-3">
-                            <span className="text-lg">📞</span>
-                            <div className="flex flex-col">
-                                <a
-                                    href="tel:+917977482411"
-                                    className="hover:text-white"
-                                >
-                                    +91 79 7748 2411
-                                </a>
-                                <a
-                                    href="tel:+919773842512"
-                                    className="hover:text-white"
-                                >
-                                    +91 97 7384 2512
-                                </a>
-                            </div>
-                        </div>
-
-                        {/* EMAIL */}
-                        <div className="flex items-start gap-3">
-                            <span className="text-lg">✉️</span>
-                            <a
-                                href="mailto:mindopiapsychologist@gmail.com"
-                                className="hover:text-white break-all"
-                            >
-                                mindopiapsychologist@gmail.com
-                            </a>
-                        </div>
-
-                        {/* GOOGLE REVIEWS */}
-                        <div className="flex items-start gap-3">
-                            <span className="text-lg">⭐</span>
-                            <a
-                                href="https://share.google/0Dn3tY3siaBiGYuht"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hover:text-white underline underline-offset-4"
-                            >
-                                Read our Google Reviews
-                            </a>
-                        </div>
-
+                    <p className="font-display font-bold text-2xl leading-tight">{SITE.name}</p>
+                    <p className="mt-2 text-[#cfe1e5]">Counselling in Dahisar West, Mumbai, and online</p>
+                    <div className="mt-6 grid gap-1">
+                        {SITE.phones.map((p) => (
+                            <a key={p.href} href={p.href} className="font-display font-semibold text-xl py-1.5 hover:underline w-fit">{p.label}</a>
+                        ))}
+                        <a href={`mailto:${SITE.email}`} className="py-1.5 hover:underline break-all w-fit">{SITE.email}</a>
+                    </div>
+                    <div className="mt-5 grid gap-1">
+                        <Social href={SITE.social.centre} icon={FaInstagram}>@mindopiiacounsellingcentre</Social>
+                        <Social href={SITE.social.nisha} icon={FaInstagram}>@mindopiia_psychologist</Social>
+                        <Social href={SITE.social.facebook} icon={FaFacebookF}>/mindopiiacounsellingcentre</Social>
                     </div>
                 </div>
+                <nav aria-label="Footer" className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-10">
+                    {LINKS.map(([title, items]) => (
+                        <div key={title}>
+                            <p className="font-display font-semibold text-lg">{title}</p>
+                            <ul className="mt-2">
+                                {items.map(([to, label]) => (
+                                    <li key={to}>
+                                        <Link to={to} className="block py-2 text-[#cfe1e5] hover:text-white hover:underline">{label}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </nav>
             </div>
-
-            {/* DIVIDER */}
-            <div className="border-t border-white/20 my-8 mx-auto w-[90%]"></div>
-
-            {/* COPYRIGHT */}
-            <div className="text-center text-gray-400 text-xs tracking-wide">
-                © {new Date().getFullYear()} Mindopiia Counselling Center · All Rights Reserved
+            <div className="border-t border-white/20">
+                <div className="wrap py-6 text-[15px] text-[#cfe1e5]">
+                    <p>© {new Date().getFullYear()} Mindopiia Counselling Centre</p>
+                </div>
             </div>
         </footer>
+    );
+}
+
+function Social({ href, icon, children }) {
+    const Icon = icon;
+    return (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-1.5 text-[#cfe1e5] hover:text-white w-fit break-all">
+            <Icon aria-hidden="true" className="shrink-0" /> {children}
+        </a>
     );
 }

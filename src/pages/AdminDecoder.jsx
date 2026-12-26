@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 /* --------------------------------------------
    Test Labels + Total Score per Assessment
@@ -32,6 +32,9 @@ const decodeBlock = (segment) => {
 /* --------------------------------------------
    Severity Logic (Universal)
 --------------------------------------------- */
+/* On these tests a high score is the good result. */
+const HIGH_IS_GOOD = ["CGC", "REL", "SEX", "NEW"];
+
 const getSeverity = (score, total) => {
     const pct = (score / total) * 100;
 
@@ -39,6 +42,9 @@ const getSeverity = (score, total) => {
     if (pct <= 65) return { label: "Moderate", color: "yellow" };
     return { label: "High", color: "red" };
 };
+
+const levelName = (testId) =>
+    HIGH_IS_GOOD.includes(testId) ? "Well-being Level" : "Severity Level";
 
 /* --------------------------------------------
    Feedback Generator (Professional + Polished)
@@ -150,7 +156,7 @@ export default function AdminDecoder() {
             const formatted = `
 ${feedback.label}
 Score: ${score}/${feedback.total} (${pct}%)
-Severity Level: ${feedback.severity.label}
+${levelName(testId)}: ${feedback.severity.label}
 
 Summary:
 ${feedback.text}
@@ -178,89 +184,50 @@ ${notes ? "Additional Notes:\n" + notes : ""}
     };
 
     return (
-        <div className="pt-32 px-6 min-h-screen bg-[#F4F7FF]">
-            <div className="max-w-3xl mx-auto bg-white shadow-xl p-10 rounded-3xl border border-gray-200 animate-fadeIn">
-                {/* Title */}
-                <h1 className="text-4xl font-extrabold text-center text-[#0D3B66] mb-4">
-                    Admin Assessment Decoder
-                </h1>
-                <p className="text-center text-gray-600 mb-6">
-                    Decode any client’s assessment code instantly.
-                </p>
+        <section className="bg-teal-mist min-h-[80vh]">
+            <div className="wrap !max-w-[760px] py-12 sm:py-16">
+                <h1 className="!text-[2.4rem]">Assessment decoder</h1>
+                <p className="lead mt-3">Decode a client’s assessment code.</p>
 
-                {/* Input */}
-                <textarea
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Paste code (ex: REVQ-MTI-ABC)"
-                    className="w-full p-4 border rounded-xl shadow-sm mb-4 text-gray-700"
-                />
+                <label className="label mt-8" htmlFor="code">Assessment code</label>
+                <input id="code" value={input} onChange={(e) => setInput(e.target.value)} placeholder="REVQ-MTI-ABC" autoComplete="off" className="field" />
 
-                {/* Admin Notes */}
-                <textarea
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Optional: Add admin notes (included in final response)"
-                    className="w-full p-4 border rounded-xl shadow-sm mb-4 text-gray-700"
-                />
+                <label className="label mt-5" htmlFor="notes">Notes to include in the response (optional)</label>
+                <textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="field" />
 
-                {/* Decode Button */}
-                <button
-                    onClick={decodeNow}
-                    className="w-full py-3 bg-[#0D3B66] text-white rounded-full font-semibold hover:bg-[#082c52]"
-                >
-                    Decode
-                </button>
+                <button type="button" onClick={decodeNow} className="btn btn-main w-full mt-5">Decode</button>
 
-                {/* Results */}
                 {result && (
-                    <div className="mt-8 bg-[#F7F9FF] p-6 rounded-2xl border shadow-inner animate-slideUp">
-                        {!result.error && (
+                    <div className="mt-8 bg-white p-6 sm:p-8 rounded-[24px]" aria-live="polite">
+                        {result.error ? (
+                            <p className="font-semibold text-[#a3261b]">{result.formatted}</p>
+                        ) : (
                             <>
-                                <p className="text-xl font-bold text-[#0D3B66]">
-                                    {result.label}
+                                <h2>{result.label}</h2>
+                                <p className="mt-3 text-lg">Score: {result.score}/{result.total} ({result.pct}%)</p>
+                                <p className={`mt-3 inline-block px-4 py-1.5 rounded-full font-semibold ${TONES[toneOf(result)]}`}>
+                                    {levelName(result.testId)}: {result.severity.label}
                                 </p>
-
-                                <p className="mt-2 text-gray-700">
-                                    <b>Score:</b> {result.score}/{result.total}
-                                    <span className="ml-2">({result.pct}%)</span>
-                                </p>
-
-                                {/* Severity Badge */}
-                                <span
-                                    className={`mt-3 inline-block px-4 py-1 rounded-full text-sm font-semibold text-white ${
-                                        result.severity.color === "green"
-                                            ? "bg-green-600"
-                                            : result.severity.color === "yellow"
-                                                ? "bg-yellow-500"
-                                                : "bg-red-600"
-                                    }`}
-                                >
-                  {result.severity.label} Severity
-                </span>
-
-                                <pre className="mt-6 whitespace-pre-line text-gray-700">
-                  {result.formatted}
-                </pre>
+                                <p className="mt-6 whitespace-pre-line">{result.formatted}</p>
+                                <button type="button" onClick={() => navigator.clipboard.writeText(copyText)} className="btn btn-soft w-full mt-6">
+                                    Copy full response
+                                </button>
                             </>
                         )}
-
-                        {result.error && (
-                            <p className="text-red-600 font-semibold text-center">
-                                {result.formatted}
-                            </p>
-                        )}
-
-                        {/* Copy Button */}
-                        <button
-                            onClick={() => navigator.clipboard.writeText(copyText)}
-                            className="mt-6 w-full bg-[#0D3B66] text-white py-2 rounded-full hover:bg-[#082c52]"
-                        >
-                            Copy Full Response
-                        </button>
                     </div>
                 )}
             </div>
-        </div>
+        </section>
     );
+}
+
+const TONES = {
+    good: "bg-[#1f6f4a] text-white",
+    middle: "bg-marigold text-ink",
+    concern: "bg-[#a3261b] text-white",
+};
+
+function toneOf({ testId, severity }) {
+    if (severity.label === "Moderate") return "middle";
+    return (severity.label === "High") === HIGH_IS_GOOD.includes(testId) ? "good" : "concern";
 }

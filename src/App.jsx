@@ -1,199 +1,87 @@
-import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 
-/* ---------------- COMPONENTS ---------------- */
+/* ---------------- LAYOUT ---------------- */
 import Navbar from "./components/Navbar.jsx";
-import Hero from "./components/Hero.jsx";
-import OffersPage from "./pages/Offers.jsx";
-import WhyUs from "./components/WhyUs.jsx";
 import Footer from "./components/Footer.jsx";
+import BookBar from "./components/BookBar.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 
-/* ---------------- PAGES ---------------- */
-import About from "./pages/About.jsx";
-import Services from "./pages/Services.jsx";
-import Reviews from "./pages/Reviews.jsx";
-import Volunteer from "./pages/Volunteer.jsx";
-import FAQ from "./pages/FAQ.jsx";
-import Workshops from "./pages/Workshops.jsx";
-import Careers from "./pages/Careers.jsx";
+import { useSeo } from "./hooks/useSeo.js";
 
-import DigitalProducts from "./pages/DigitalProducts.jsx";
-import Blogs from "./pages/Blogs.jsx";
-import BlogDetails from "./pages/BlogDetails.jsx";
-import Assessment from "./pages/Assessment.jsx";
-import Competitions from "./pages/Competitions.jsx";
-import AdminDecoder from "./pages/AdminDecoder.jsx";
-import BecomeCounsellor from "./pages/BecomeCounsellor.jsx";
+/* ---------------- PAGES ---------------- */
+import Home from "./pages/Home.jsx";
+
+const About = lazy(() => import("./pages/About.jsx"));
+const Services = lazy(() => import("./pages/Services.jsx"));
+const Approaches = lazy(() => import("./pages/Approaches.jsx"));
+const CareerCounselling = lazy(() => import("./pages/CareerCounselling.jsx"));
+const Reviews = lazy(() => import("./pages/Reviews.jsx"));
+const Volunteer = lazy(() => import("./pages/Volunteer.jsx"));
+const FAQ = lazy(() => import("./pages/FAQ.jsx"));
+const Workshops = lazy(() => import("./pages/Workshops.jsx"));
+const Careers = lazy(() => import("./pages/Careers.jsx"));
+const Blogs = lazy(() => import("./pages/Blogs.jsx"));
+const BlogDetails = lazy(() => import("./pages/BlogDetails.jsx"));
+const DigitalProducts = lazy(() => import("./pages/DigitalProducts.jsx"));
+const Competitions = lazy(() => import("./pages/Competitions.jsx"));
+const Assessment = lazy(() => import("./pages/Assessment.jsx"));
+const BecomeCounsellor = lazy(() => import("./pages/BecomeCounsellor.jsx"));
+const AdminDecoder = lazy(() => import("./pages/AdminDecoder.jsx"));
+
+/* Pages where the phone booking bar would get in the way. */
+const NO_BOOK_BAR = ["/assessment", "/admindecoder"];
 
 export default function App() {
+    const { pathname } = useLocation();
+    useSeo(pathname);
+
     return (
         <>
-            <Navbar />
             <ScrollToTop />
+            <Navbar />
+            <main id="main">
+                <Suspense fallback={<div className="min-h-screen bg-blush" />}>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
 
-            <Routes>
+                        <Route path="/about" element={<About />} />
+                        <Route path="/services" element={<Services />} />
+                        <Route path="/approaches" element={<Approaches />} />
+                        <Route path="/career-counselling" element={<CareerCounselling />} />
+                        <Route path="/reviews" element={<Reviews />} />
+                        <Route path="/faq" element={<FAQ />} />
 
-                {/* ================= HOME ================= */}
-                <Route
-                    path="/"
-                    element={
-                        <>
-                            <Hero />
-                            <OffersPage />
-                            <About />
-                            <WhyUs />
-                            <Footer />
-                        </>
-                    }
-                />
+                        <Route path="/assessment" element={<Assessment />} />
+                        <Route path="/blogs" element={<Blogs />} />
+                        <Route path="/blogs/:slug" element={<BlogDetails />} />
+                        <Route path="/digital-products" element={<DigitalProducts />} />
+                        <Route path="/workshops" element={<Workshops />} />
+                        <Route path="/events" element={<Competitions />} />
 
-                {/* ================= STATIC ================= */}
-                <Route
-                    path="/about"
-                    element={
-                        <>
-                            <About />
-                            <Footer />
-                        </>
-                    }
-                />
+                        <Route path="/become-counsellor" element={<BecomeCounsellor />} />
+                        <Route path="/careers" element={<Careers />} />
+                        <Route path="/volunteer" element={<Volunteer />} />
 
-                <Route
-                    path="/services"
-                    element={
-                        <>
-                            <Services />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/become-counsellor"
-                    element={
-                        <>
-                            <BecomeCounsellor />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/reviews"
-                    element={
-                        <>
-                            <Reviews />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/volunteer"
-                    element={
-                        <>
-                            <Volunteer />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/faq"
-                    element={
-                        <>
-                            <FAQ />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/workshops"
-                    element={
-                        <>
-                            <Workshops />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/careers"
-                    element={
-                        <>
-                            <Careers />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                {/* ================= CONTENT ================= */}
-                <Route
-                    path="/digital-products"
-                    element={
-                        <>
-                            <DigitalProducts />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/blogs"
-                    element={
-                        <>
-                            <Blogs />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/blogs/:slug"
-                    element={
-                        <>
-                            <BlogDetails />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                {/* ================= EXTRA ================= */}
-                <Route
-                    path="/assessment"
-                    element={
-                        <>
-                            <Assessment />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/events"
-                    element={
-                        <>
-                            <Competitions />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                <Route
-                    path="/admindecoder"
-                    element={
-                        <>
-                            <AdminDecoder />
-                            <Footer />
-                        </>
-                    }
-                />
-
-                {/* ================= FALLBACK ================= */}
-                <Route path="*" element={<h1>Page Not Found</h1>} />
-            </Routes>
+                        <Route path="/admindecoder" element={<AdminDecoder />} />
+                        <Route path="*" element={<NotFound />} />
+                    </Routes>
+                </Suspense>
+            </main>
+            <Footer />
+            {!NO_BOOK_BAR.includes(pathname) && <BookBar />}
         </>
+    );
+}
+
+function NotFound() {
+    return (
+        <section className="bg-blush">
+            <div className="wrap py-28">
+                <h1>We couldn’t find that page</h1>
+                <p className="lead mt-4">The link may be old or mistyped.</p>
+                <Link to="/" className="btn btn-main mt-8">Go to the home page</Link>
+            </div>
+        </section>
     );
 }

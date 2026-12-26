@@ -1,12 +1,12 @@
 // Import blog images
-import box from "../assets/blogs/box.png";
-import grounding from "../assets/blogs/grounding.png";
-import groundingtech from "../assets/blogs/groundingtech.png";
-import pmr from "../assets/blogs/PMR.png";
-import safeplace from "../assets/blogs/safeplace.png";
-import stop from "../assets/blogs/stop.png";
-import thoughts from "../assets/blogs/thoughtlabelling.png";
-import threethings from "../assets/blogs/threethings.png";
+import box from "../assets/img/blog-box.webp";
+import grounding from "../assets/img/blog-grounding.webp";
+import groundingtech from "../assets/img/blog-groundingtech.webp";
+import pmr from "../assets/img/blog-pmr.webp";
+import safeplace from "../assets/img/blog-safeplace.webp";
+import stop from "../assets/img/blog-stop.webp";
+import thoughts from "../assets/img/blog-thoughtlabelling.webp";
+import threethings from "../assets/img/blog-threethings.webp";
 
 const blogs = [
     {

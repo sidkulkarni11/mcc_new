@@ -1,59 +1,82 @@
-import React from "react";
-import { useParams, Link } from "react-router-dom";
-import blogs from "../data/blogData";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import BlogCard from "../components/BlogCard.jsx";
+import Breathing from "../components/Breathing.jsx";
+import { ClosingBand } from "../components/ui.jsx";
+import blogs from "../data/blogData.js";
+
+/* Turns the plain text in blogData.js into paragraphs and lists. */
+function Content({ text }) {
+    return text.trim().split(/\n\s*\n/).map((block, i) => {
+        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+        const lead = lines.length > 1 && lines[0].endsWith(":") ? lines.shift() : null;
+        const numbered = lines.every((l) => /^\d+\.\s/.test(l));
+
+        if (!lead && lines.length === 1) return <p key={i}>{lines[0]}</p>;
+
+        const List = numbered ? "ol" : "ul";
+        return (
+            <div key={i}>
+                {lead && <p className="font-semibold mb-3">{lead}</p>}
+                <List className={`grid gap-3 rounded-[22px] bg-teal-mist p-6 sm:p-7 ${numbered ? "list-decimal pl-11 sm:pl-12 marker:font-bold marker:text-teal" : ""}`}>
+                    {lines.map((l) => <li key={l}>{l.replace(/^\d+\.\s/, "")}</li>)}
+                </List>
+            </div>
+        );
+    });
+}
 
 export default function BlogDetails() {
     const { slug } = useParams();
     const blog = blogs.find((b) => b.slug === slug);
-
     if (!blog) {
         return (
-            <div className="px-6 py-40 text-center text-xl text-gray-600">
-                Blog not found.
-            </div>
+            <section className="wrap py-28">
+                <h1>We couldn’t find that blog</h1>
+                <Link to="/blogs" className="btn btn-main mt-8">See all blogs</Link>
+            </section>
         );
     }
 
+    const at = blogs.indexOf(blog);
+    const next = [1, 2, 3].map((n) => blogs[(at + n) % blogs.length]);
+
     return (
-        <div className="bg-[#F7FAFF] min-h-screen pb-20">
-
-            {/* BACK BUTTON */}
-            <div className="px-6 md:px-24 pt-10">
-                <Link
-                    to="/blogs"
-                    className="text-[#0D3B66] text-lg hover:underline"
-                >
-                    ← Back to Blogs
-                </Link>
-            </div>
-
-            {/* BLOG IMAGE */}
-            <div className="mt-6 flex justify-center">
-                <img
-                    src={blog.img}
-                    alt={blog.title}
-                    className="rounded-3xl shadow-lg w-full max-w-5xl object-cover"
-                />
-            </div>
-
-            {/* BLOG CONTENT */}
-            <div className="mt-10 mx-auto bg-white rounded-3xl shadow-md p-8 md:p-12 max-w-4xl border">
-
-                {/* TITLE */}
-                <h1 className="text-3xl md:text-4xl font-extrabold text-[#0D3B66] leading-snug">
-                    {blog.title}
-                </h1>
-
-                {/* DESCRIPTION */}
-                <p className="mt-4 text-gray-600 text-lg leading-relaxed whitespace-pre-line">
-                    {blog.desc}
-                </p>
-
-                {/* FULL CONTENT */}
-                <div className="mt-8 text-gray-700 text-lg leading-relaxed whitespace-pre-line">
-                    {blog.content}
+        <>
+            <article>
+                <header className="bg-blush">
+                    <div className="wrap py-8 md:py-12 grid lg:grid-cols-[1.2fr_0.8fr] gap-8 lg:gap-14 items-center">
+                        <div>
+                            <Link to="/blogs" className="inline-flex items-center gap-2 py-2 font-semibold hover:underline underline-offset-4">
+                                <ArrowLeft size={20} aria-hidden="true" /> All blogs
+                            </Link>
+                            <h1 className="mt-4">{blog.title}</h1>
+                            <p className="lead mt-4 !text-ink/80">{blog.desc}</p>
+                        </div>
+                        <img src={blog.img} alt={`Summary card: ${blog.title}`} width="800" height="800" className="w-full max-w-[420px] mx-auto rounded-[24px]" />
+                    </div>
+                </header>
+                <div className="wrap band !max-w-[760px] grid gap-6 text-[1.1rem] leading-[1.7]">
+                    <Content text={blog.content} />
                 </div>
-            </div>
-        </div>
+                {slug === "box-breathing" && (
+                    <section className="on-dark bg-teal">
+                        <div className="wrap band grid gap-8 justify-items-center text-center">
+                            <h2>Try it now</h2>
+                            <Breathing />
+                        </div>
+                    </section>
+                )}
+            </article>
+            <section className="wrap band">
+                <h2>Read next</h2>
+                <div className="mt-8 grid gap-x-7 gap-y-10 sm:grid-cols-3">
+                    {next.map((b) => <BlogCard key={b.slug} blog={b} />)}
+                </div>
+            </section>
+            <ClosingBand title="Want help putting this into practice?">
+                Techniques help in the moment. Talking to a psychologist can help with what’s underneath.
+            </ClosingBand>
+        </>
     );
 }

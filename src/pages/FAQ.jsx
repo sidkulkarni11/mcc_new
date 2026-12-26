@@ -3,7 +3,7 @@ import { ClosingBand, PageHead } from "../components/ui.jsx";
 
 const FAQS = [
     ["What happens in the first counselling session?", "Your first session is focused on understanding your concerns, history, emotional patterns, and goals. It’s a safe, non-judgmental conversation to help you feel comfortable and supported."],
-    ["Where is Mindopiia Counselling Centre?", "Our counselling centre is in Dahisar West, Mumbai. If you live elsewhere or prefer to stay home, you can choose online counselling."],
+    ["Where is Mindopiia Counselling Centre?", "Our counselling centre is in Mumbai. If you live elsewhere or prefer to stay home, you can choose online counselling."],
     ["How do I know which therapy approach is right for me?", "Your psychologist will guide you based on your concerns (whether it’s anxiety, overthinking, trauma, self-esteem, or relationship issues) using evidence-based methods tailored for you."],
     ["Do you provide online sessions?", "Yes! Mindopiia offers online sessions across India and internationally through secure video platforms for your convenience."],
     ["Is counselling confidential?", "Absolutely. Everything you share is confidential and protected ethically and legally. Your privacy is our top priority."],

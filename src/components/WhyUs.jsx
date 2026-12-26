@@ -14,7 +14,7 @@ export default function WhyUs() {
                     className="w-full rounded-[28px]"
                 />
                 <div>
-                    <h2>A calm, private counselling centre in Dahisar West</h2>
+                    <h2>A calm, private counselling centre in Mumbai</h2>
                     <blockquote className="mt-5 font-display text-[1.35rem] leading-snug">
                         “Every person deserves a space where they can fall apart safely, be heard
                         fully, and rebuild gently.”

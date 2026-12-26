@@ -14,7 +14,7 @@ export default function Footer() {
             <div className="wrap pt-14 pb-10 grid gap-12 lg:grid-cols-[1.1fr_1.6fr]">
                 <div>
                     <p className="font-display font-bold text-2xl leading-tight">{SITE.name}</p>
-                    <p className="mt-2 text-[#cfe1e5]">Counselling in Dahisar West, Mumbai, and online</p>
+                    <p className="mt-2 text-[#cfe1e5]">Counselling in Mumbai and online</p>
                     <div className="mt-6 grid gap-1">
                         {SITE.phones.map((p) => (
                             <a key={p.href} href={p.href} className="font-display font-semibold text-xl py-1.5 hover:underline w-fit">{p.label}</a>

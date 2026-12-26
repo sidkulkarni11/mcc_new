@@ -5,13 +5,13 @@
 export const DOMAIN = "https://mindopiiacounsellingcenter.co.in";
 
 export const SEO = {
-    "/": ["Psychologist in Mumbai | Mindopiia Counselling Centre", "Talk to psychologist Nisha Shah. Confidential counselling for adults, teens and children, and marriage counselling, in Dahisar West, Mumbai, and online."],
+    "/": ["Psychologist in Mumbai | Mindopiia Counselling Centre", "Talk to psychologist Nisha Shah. Confidential counselling for adults, teens and children, and marriage counselling, in Mumbai, and online."],
     "/about": ["Nisha Shah, Psychologist in Mumbai | Mindopiia", "Meet Nisha Shah, Founder & Psychologist at Mindopiia Counselling Centre, Mumbai. 12+ years of experience with anxiety, stress and relationships."],
     "/services": ["Counselling Services in Mumbai & Online | Mindopiia", "Online counselling, child counselling, adult counselling, educational counselling and psychological testing, including IQ and aptitude tests, in Mumbai."],
     "/approaches": ["Therapy for Anxiety, Depression & Stress | Mindopiia", "Therapy for anxiety, depression, stress, trauma and grief, plus marriage and couples counselling, with a psychologist in Mumbai or online."],
     "/career-counselling": ["Career Counselling in Mumbai | Mindopiia", "Career counselling for students after 10th and 12th, college students and professionals. Stream selection, career switches and a clear career roadmap."],
     "/assessment": ["Depression, Anxiety & Relationship Self-Tests | Mindopiia", "Private online self-tests for depression, anxiety, relationships, career clarity and more. 25 questions each. Talk through your result with a psychologist."],
-    "/reviews": ["Reviews of Mindopiia Counselling Centre, Mumbai", "Rated 4.8 out of 5 on Google. Read client reviews of Mindopiia Counselling Centre and find us on the map in Dahisar West, Mumbai."],
+    "/reviews": ["Reviews of Mindopiia Counselling Centre, Mumbai", "Rated 4.8 out of 5 on Google. Read client reviews of Mindopiia Counselling Centre and find us on the map in Mumbai."],
     "/faq": ["Counselling FAQ: First Session, Privacy, Booking | Mindopiia", "What happens in a first counselling session, how long it lasts, how many you may need, online sessions, confidentiality and how to book."],
     "/blogs": ["Calming Techniques for Anxiety & Stress | Mindopiia", "Simple techniques for anxiety, stress and overthinking: box breathing, 5-4-3-2-1 grounding, muscle relaxation, thought labelling and more."],
     "/digital-products": ["Self-Help Workbooks for Adults & Children | Mindopiia", "Mental health workbooks by Mindopiia: Rise and Thrive (₹350) and the Child Emotions Workbook (₹370). PDF on WhatsApp or a printed copy delivered."],

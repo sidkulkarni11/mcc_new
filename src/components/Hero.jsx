@@ -9,7 +9,7 @@ export default function Hero() {
                     <h1>Talk it through with a psychologist in Mumbai</h1>
                     <p className="lead mt-5 !text-ink/80">
                         Nisha Shah offers confidential counselling for adults, couples, teens and
-                        children, at our centre in Dahisar West and online.
+                        children, at our centre in Mumbai and online.
                     </p>
                     <div className="mt-7 grid grid-cols-[1.7fr_1fr] sm:flex gap-3">
                         <WhatsAppButton className="!px-4 sm:!px-7">Book a session</WhatsAppButton>

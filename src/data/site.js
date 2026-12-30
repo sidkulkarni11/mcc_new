@@ -9,7 +9,7 @@ export const SITE = {
     email: "mindopiapsychologist@gmail.com",
     googleReviews: "https://share.google/0Dn3tY3siaBiGYuht",
     social: {
-        centre: "https://www.instagram.com/mindopiiacounsellingcentre",
+        centre: "https://www.instagram.com/mindopiiacounsellingcenter",
         nisha: "https://www.instagram.com/mindopiia_psychologist",
         facebook: "https://www.facebook.com/mindopiiacounsellingcentre/",
     },

@@ -22,7 +22,7 @@ export default function Footer() {
                         <a href={`mailto:${SITE.email}`} className="py-1.5 hover:underline break-all w-fit">{SITE.email}</a>
                     </div>
                     <div className="mt-5 grid gap-1">
-                        <Social href={SITE.social.centre} icon={FaInstagram}>@mindopiiacounsellingcentre</Social>
+                        <Social href={SITE.social.centre} icon={FaInstagram}>@mindopiiacounsellingcenter</Social>
                         <Social href={SITE.social.nisha} icon={FaInstagram}>@mindopiia_psychologist</Social>
                         <Social href={SITE.social.facebook} icon={FaFacebookF}>/mindopiiacounsellingcentre</Social>
                     </div>
